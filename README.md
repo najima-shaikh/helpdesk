@@ -70,6 +70,14 @@ npm run build
 - Run `php artisan config:cache route:cache view:cache`.
 - Configure HTTPS, SMTP, queues, and Razorpay webhooks as needed.
 
+## Render deployment
+
+Render does not provide a native Laravel runtime, so deploy this project as a Docker web service. The repository must include `Dockerfile` and `.dockerignore`; select **Docker** as the environment and leave the build and start commands empty. The Docker image builds frontend assets, installs production Composer dependencies, and runs migrations when the service starts.
+
+Render does not provide MySQL for this service. Set `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` values for an external MySQL server that allows connections from Render. Also set a unique `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, and the service's `APP_URL`. Never import the local `.env` file.
+
+Render's free service filesystem is ephemeral, so uploaded files are not durable across redeploys or restarts. Use persistent object storage for user uploads before relying on them in production.
+
 ## InfinityFree deployment notes
 
 InfinityFree advertises PHP 8.4 and MySQL on its free plan. This project's locked dependencies require PHP 8.4.1 or newer, so confirm the selected PHP patch version in the control panel before uploading. The free-host feature list does not guarantee Laravel/Artisan shell access; verify that first, since migrations and cache commands need a PHP CLI.
