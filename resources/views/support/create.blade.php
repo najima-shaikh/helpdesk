@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Create support ticket')
+@section('content')
+<div class="container section"><div class="detail-card" style="max-width:680px;margin:auto"><h1 style="color:var(--navy)">Create a support ticket</h1><p class="meta">Tell us how we can help.</p>
+@if($errors->any())<div class="error-box">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+<form method="POST" action="{{ route('support.store') }}">@csrf<div class="form-group"><label>Subject</label><input class="form-control" name="subject" value="{{ old('subject') }}" required></div><div class="form-grid"><div class="form-group"><label>Category</label><select class="form-control" name="category"><option value="payment">Payment Problems</option><option value="booking">Booking Problems</option><option value="provider">Provider Issues</option><option value="refund">Refund Requests</option><option value="account">Account Issues</option><option value="other">Other Problems</option></select></div><div class="form-group"><label>Priority</label><select class="form-control" name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div></div><div class="form-group"><label>Description</label><textarea class="form-control" name="description" rows="6" required>{{ old('description') }}</textarea></div><button class="btn btn-primary" type="submit">Submit ticket</button></form></div></div>
+@endsection
