@@ -76,6 +76,8 @@ Render does not provide a native Laravel runtime, so deploy this project as a Do
 
 Render does not provide MySQL for this service. Set `DB_CONNECTION=mysql` and the `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` values for an external MySQL server that allows connections from Render. Also set a unique `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, and the service's `APP_URL`. Never import the local `.env` file.
 
+Generate a deployment key locally with `php artisan key:generate --show`, then set the complete `base64:...` value as the Render `APP_KEY` environment variable. Store the same key across deploys to keep encrypted sessions and cookies valid.
+
 Render's free service filesystem is ephemeral, so uploaded files are not durable across redeploys or restarts. Use persistent object storage for user uploads before relying on them in production.
 
 ## InfinityFree deployment notes
