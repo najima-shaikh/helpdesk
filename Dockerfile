@@ -17,6 +17,7 @@ RUN apt-get update \
         libcurl4-openssl-dev \
         libicu-dev \
         libonig-dev \
+        libpq-dev \
         libxml2-dev \
         libzip-dev \
     && docker-php-ext-install -j"$(nproc)" curl dom intl mbstring opcache pdo_mysql pdo_pgsql pgsql xml zip \
