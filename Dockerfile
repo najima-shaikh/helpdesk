@@ -50,4 +50,4 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "port=\"${PORT:-10000}\" && sed -i \"s/10000/${port}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && php artisan migrate --force && exec apache2-foreground"]
+CMD ["sh", "-c", "port=\"${PORT:-10000}\" && sed -i \"s/10000/${port}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && php artisan migrate --force --seed && exec apache2-foreground"]
