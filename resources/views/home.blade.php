@@ -26,6 +26,7 @@
         <div class="category-grid">
             @foreach($categories as $category)
             <a class="category-card" href="{{ route('services.index', ['category' => $category->id]) }}">
+                <img src="{{ asset('images/services/' . $category->slug . '.jpg') }}" alt="" loading="lazy" style="display:block;width:100%;height:140px;object-fit:cover;border-radius:12px">
                 <div class="category-icon"><i data-lucide="{{ $category->icon ?: 'wrench' }}"></i></div>
                 <h3>{{ $category->name }}</h3><p>{{ $category->description }}</p>
             </a>
