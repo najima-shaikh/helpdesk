@@ -19,7 +19,7 @@ RUN apt-get update \
         libonig-dev \
         libxml2-dev \
         libzip-dev \
-    && docker-php-ext-install -j"$(nproc)" curl dom intl mbstring opcache pdo_mysql xml zip \
+    && docker-php-ext-install -j"$(nproc)" curl dom intl mbstring opcache pdo_mysql pdo_pgsql pgsql xml zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
