@@ -2,17 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Booking;
 use App\Models\BookingStatusHistory;
-use App\Models\Quotation;
+use App\Models\Category;
 use App\Models\ProviderProfile;
-use App\Models\ServiceRequest;
+use App\Models\Quotation;
 use App\Models\Service;
+use App\Models\ServiceRequest;
 use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -87,7 +88,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($categoryData as [$name, $icon, $description]) {
-            $slug = \Illuminate\Support\Str::slug($name);
+            $slug = Str::slug($name);
             $category = Category::firstOrCreate(['slug' => $slug], [
                 'name' => $name,
                 'slug' => $slug,
@@ -140,6 +141,60 @@ class DatabaseSeeder extends Seeder
             ['quoted_price' => 750, 'estimated_completion' => '1–2 hours', 'details' => 'I will inspect the fitting and confirm before replacing parts.', 'message' => 'Available in Sangamner.', 'status' => 'pending']
         );
 
+        $demoJobs = [
+            [
+                'request_number' => 'REQ-DEMO-CLEANING',
+                'category_slug' => 'home-cleaning',
+                'title' => 'Deep clean a two-bedroom home',
+                'description' => 'Looking for a thorough cleaning of the kitchen, bathrooms, and living areas.',
+                'preferred_date' => now()->addDays(2)->toDateString(),
+                'preferred_time' => '09:00',
+                'budget_min' => 900,
+                'budget_max' => 1800,
+            ],
+            [
+                'request_number' => 'REQ-DEMO-FAN-INSTALLATION',
+                'category_slug' => 'electrician',
+                'title' => 'Install two ceiling fans',
+                'description' => 'Install two ceiling fans and check that the wiring is safe.',
+                'preferred_date' => now()->addDays(3)->toDateString(),
+                'preferred_time' => '11:00',
+                'budget_min' => 600,
+                'budget_max' => 1200,
+            ],
+            [
+                'request_number' => 'REQ-DEMO-LOCAL-MOVE',
+                'category_slug' => 'transportation',
+                'title' => 'Move a wardrobe across Sangamner',
+                'description' => 'Need help transporting one wardrobe safely to a nearby address.',
+                'preferred_date' => now()->addDays(4)->toDateString(),
+                'preferred_time' => '13:00',
+                'budget_min' => 1000,
+                'budget_max' => 2500,
+            ],
+        ];
+
+        foreach ($demoJobs as $demoJob) {
+            $category = Category::where('slug', $demoJob['category_slug'])->firstOrFail();
+            ServiceRequest::firstOrCreate(
+                ['request_number' => $demoJob['request_number']],
+                [
+                    'customer_id' => $customer->id,
+                    'category_id' => $category->id,
+                    'title' => $demoJob['title'],
+                    'description' => $demoJob['description'],
+                    'location' => 'Sangamner, Maharashtra',
+                    'preferred_date' => $demoJob['preferred_date'],
+                    'preferred_time' => $demoJob['preferred_time'],
+                    'budget_min' => $demoJob['budget_min'],
+                    'budget_max' => $demoJob['budget_max'],
+                    'urgency' => 'normal',
+                    'contact_phone' => $customer->phone,
+                    'status' => 'open',
+                ]
+            );
+        }
+
         $bookedRequest = ServiceRequest::firstOrCreate(['request_number' => 'REQ-DEMO-ELECTRIC'], [
             'customer_id' => $customer->id,
             'category_id' => $electrician->id,
@@ -171,6 +226,38 @@ class DatabaseSeeder extends Seeder
         BookingStatusHistory::firstOrCreate(
             ['booking_id' => $booking->id, 'to_status' => 'confirmed'],
             ['from_status' => 'pending', 'changed_by' => $customer->id, 'note' => 'Demo booking created from accepted quotation.']
+        );
+
+        $plumbingBookedRequest = ServiceRequest::firstOrCreate(['request_number' => 'REQ-DEMO-PLUMBING-BOOKED'], [
+            'customer_id' => $customer->id,
+            'category_id' => $plumbing->id,
+            'title' => 'Repair a bathroom pipe leak',
+            'description' => 'A bathroom pipe is leaking and needs inspection and repair.',
+            'location' => 'Sangamner, Maharashtra',
+            'preferred_date' => now()->addDays(4)->toDateString(),
+            'preferred_time' => '11:00',
+            'budget_min' => 500,
+            'budget_max' => 1200,
+            'urgency' => 'normal',
+            'contact_phone' => $customer->phone,
+            'status' => 'assigned',
+        ]);
+        $plumbingQuote = Quotation::firstOrCreate(
+            ['service_request_id' => $plumbingBookedRequest->id, 'provider_id' => $provider->id],
+            ['quoted_price' => 850, 'estimated_completion' => 'About 1 hour', 'details' => 'Includes pipe inspection and a standard repair.', 'message' => 'I can visit this week.', 'status' => 'accepted']
+        );
+        $plumbingBooking = Booking::firstOrCreate(['service_request_id' => $plumbingBookedRequest->id], [
+            'booking_number' => 'BK-DEMO-PLUMBING',
+            'customer_id' => $customer->id,
+            'provider_id' => $provider->id,
+            'quotation_id' => $plumbingQuote->id,
+            'status' => 'confirmed',
+            'scheduled_at' => now()->addDays(4)->setTime(11, 0),
+            'amount' => $plumbingQuote->quoted_price,
+        ]);
+        BookingStatusHistory::firstOrCreate(
+            ['booking_id' => $plumbingBooking->id, 'to_status' => 'confirmed'],
+            ['from_status' => 'pending', 'changed_by' => $customer->id, 'note' => 'Demo booking created from an accepted quotation.']
         );
 
         SupportTicket::firstOrCreate(['ticket_number' => 'TKT-DEMO-001'], [
